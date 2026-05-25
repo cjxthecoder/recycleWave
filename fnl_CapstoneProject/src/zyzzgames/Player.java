@@ -44,15 +44,17 @@ public class Player {
 	private float speed;
 	private double fullScore = 120.0;
 	private boolean mini;
+	private boolean alive;
 	private boolean gameWon;
 	private boolean keyPressed = false;
 	private List<Integer> hotKeys = List.of(KeyEvent.VK_UP, KeyEvent.VK_SPACE, KeyEvent.VK_ENTER);
 
-	public Player(int x, int y, int gamemode, int gravity, float speed, boolean mini) {
+	public Player(int x, int y, int gamemode, int gravity, float speed, boolean mini, boolean alive) {
 		this.gamemode = gamemode;
 		this.gravity = gravity;
 		this.speed = speed;
 		this.mini = mini;
+		this.alive = alive;
 
 		hitbox = GameConstants.PLAYER_HITBOX;
 
@@ -74,12 +76,22 @@ public class Player {
 	public void movePlayerY() {
 		player.y += yDirection;
 
-		if (player.y <= GameConstants.CEILING) {
-			player.y = GameConstants.CEILING;
+		if (player.y < GameConstants.CEILING) {
+			if (gravity == GameConstants.UP) {
+				player.y = GameConstants.CEILING;
+				setYDirection(0);
+			} else {
+				alive = false;
+			}
 		}
 
-		if (player.y >= GameConstants.GROUND - hitbox) {
-			player.y = GameConstants.GROUND - hitbox;
+		if (player.y > GameConstants.GROUND - hitbox) {
+			if (gravity == GameConstants.DOWN) {
+				player.y = GameConstants.GROUND - hitbox;
+				setYDirection(0);
+			} else {
+				alive = false;
+			}
 		}
 	}
 
@@ -89,7 +101,7 @@ public class Player {
 			switch (gamemode) {
 				case GameConstants.CUBE:
 					t1++;
-					setYDirection(Math.min(t1 / 4.0F, 8.0F) * getSpeed() * gravity);
+					setYDirection(Math.min(t1 / 4.0F, 8.0F) * speed * gravity);
 					break;
 	
 				case GameConstants.SHIP:
@@ -100,20 +112,20 @@ public class Player {
 	
 				case GameConstants.WAVE:
 					if (!keyPressed) {
-						if (playerIsMini()) {
+						if (mini) {
 							setYDirection(8.0F * getSpeed() * gravity);
 						} else {
 							setYDirection(4.0F * getSpeed() * gravity);
 						}
 					} else {
-						if (playerIsMini()) {
+						if (mini) {
 							setYDirection(-8.0F * getSpeed() * gravity);
 						} else {
 							setYDirection(-4.0F * getSpeed() * gravity);
 						}
 					}
 					break;
-				}
+			}
 		}
 	}
 
@@ -130,10 +142,10 @@ public class Player {
 	
 			case GameConstants.WAVE:
 				if (hotKeys.contains(e.getKeyCode())) {
-					if (playerIsMini()) {
-						setYDirection(-8.0F * getSpeed() * gravity);
+					if (mini) {
+						setYDirection(-8.0F * speed * gravity);
 					} else {
-						setYDirection(-4.0F * getSpeed() * gravity);
+						setYDirection(-4.0F * speed * gravity);
 					}
 					keyPressed = true;
 				}
@@ -170,8 +182,9 @@ public class Player {
 		gamemode = GameConstants.CUBE;
 		gravity = GameConstants.UP;
 		resetTime();
-		setSpeed(GameConstants.THREE_TIMES);
-		setMini(false);
+		speed = GameConstants.THREE_TIMES;
+		mini = false;
+		alive = true;
 		keyPressed = false;
 	}
 
@@ -267,6 +280,14 @@ public class Player {
 
 	public void setMini(boolean mini) {
 		this.mini = mini;
+	}
+	
+	public boolean playerIsAlive() {
+		return alive;
+	}
+
+	public void setAlive(boolean alive) {
+		this.alive = alive;
 	}
 
 	public boolean gameIsWon() {

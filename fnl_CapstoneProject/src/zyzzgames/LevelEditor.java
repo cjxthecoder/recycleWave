@@ -21,7 +21,6 @@ import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Line2D;
 
 import java.util.ArrayList;
@@ -50,10 +49,18 @@ public class LevelEditor {
 	private int ppb = GameConstants.PIXELS_PER_BLOCK;
 	private int portal_width = (int) Math.round((3 * ppb) / 2.0);
 	private int portal_height = (int) Math.round((15 * ppb) / 4.0);
-	private double rotationAngle = 0.0;
+
+	// Keyframes for sawblade animation
+	private int rotationIndex = 0;
+	private int[] keyframesX = { 0, 1, 0, 0 };
+	private int[] keyframesY = { 0, 0, 1, 0 };
+
+	// Stroke widths
 	private Stroke default_stroke = new BasicStroke(0);
 	private Stroke small_stroke = new BasicStroke(3);
 	private Stroke large_stroke = new BasicStroke(10);
+
+	// Graphics flags
 	private boolean drawHitboxes;
 	private boolean drawWaveTrail;
 
@@ -353,23 +360,18 @@ public class LevelEditor {
 	public void drawSawblades(Graphics2D g2d, Color c, Image pic) {
 		g2d.setColor(c);
 		g2d.setStroke(default_stroke);
-		rotationAngle += Math.toRadians(3);
 
 		for (int i = 0; i < sawblades.length; i++) {
 			if (!((sawblades[i][0] + sawblades[i][2] / 2) < -24 || (sawblades[i][0] - sawblades[i][2] / 2) > 1560)) {
-				AffineTransform old = g2d.getTransform();
-
-				g2d.translate(sawblades[i][0], sawblades[i][1]);
-				g2d.rotate(rotationAngle);
-				g2d.drawImage(pic, -sawblades[i][2] / 2, -sawblades[i][2] / 2, null);
-				g2d.setTransform(old);
-
+				g2d.drawImage(pic, sawblades[i][0] - sawblades[i][2] / 2, sawblades[i][1] - sawblades[i][2] / 2, null);
 				if (drawHitboxes) {
 					g2d.drawOval(sawblades[i][0] - sawblades[i][2] / 2, sawblades[i][1] - sawblades[i][2] / 2,
 							sawblades[i][2], sawblades[i][2]);
 				}
 			}
 		}
+
+		rotationIndex = (rotationIndex + 1) % 60;
 	}
 
 	/**

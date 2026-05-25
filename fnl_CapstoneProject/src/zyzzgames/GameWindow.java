@@ -63,7 +63,7 @@ public class GameWindow extends JFrame implements ActionListener {
 	private LevelEditor lvl = new LevelEditor(false, true);
 	private RunningPlayer runP = new RunningPlayer(-GameConstants.PLAYER_HITBOX,
 			GameConstants.GROUND - GameConstants.PLAYER_HITBOX, GameConstants.CUBE, GameConstants.UP,
-			GameConstants.THREE_TIMES, false, lvl);
+			GameConstants.THREE_TIMES, false, true, lvl);
 
 	private long start;
 	private long accumulator;
@@ -108,7 +108,7 @@ public class GameWindow extends JFrame implements ActionListener {
 			Timer timer = new Timer(1, e2 -> {
 				runGameLoop(gs, speed, (long) 1e+9 / FPS);
 			});
-			
+
 			timer.start();
 		}
 	}
@@ -158,11 +158,12 @@ public class GameWindow extends JFrame implements ActionListener {
 			}
 
 			if (runP.gameIsOver()) {
+				runP.setAlive(false);
 				if (!trackStopped) {
 					runP.stopTrack(gs);
 					trackStopped = true;
 				}
-				
+
 				if (accumulator >= FAIL_PAUSE_TIME) {
 					runP.resetFields();
 					runP.setMusicStart(true);

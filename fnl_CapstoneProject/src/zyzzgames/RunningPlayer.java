@@ -35,8 +35,9 @@ public class RunningPlayer extends Player {
 	private boolean firstAttempt;
 	private boolean musicStart;
 
-	public RunningPlayer(int x, int y, int gamemode, int gravity, float speed, boolean mini, LevelEditor lvl) {
-		super(x, y, gamemode, gravity, speed, mini);
+	public RunningPlayer(int x, int y, int gamemode, int gravity, float speed, boolean mini, boolean alive,
+			LevelEditor lvl) {
+		super(x, y, gamemode, gravity, speed, mini, alive);
 		this.lvl = lvl;
 		this.firstAttempt = true;
 		this.musicStart = true;
@@ -172,7 +173,7 @@ public class RunningPlayer extends Player {
 	}
 
 	public boolean gameIsOver() {
-		return Collision.checkDeathCollision(lvl.getSlopes(), lvl.getSawblades(), this);
+		return !playerIsAlive() || Collision.checkDeathCollision(lvl.getSlopes(), lvl.getSawblades(), this);
 	}
 
 	public void stopTrack(GameSound gs) {

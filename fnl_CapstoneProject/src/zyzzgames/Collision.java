@@ -38,8 +38,8 @@ public class Collision {
 
 	public static boolean checkDeathCollision(int[][] slopes, int[][] sawblades, Player p) {
 		for (int i = 0; i < slopes.length; i++) {
-			if (new Rectangle(p.getX(), p.getY(), p.getHitbox(), p.getHitbox())
-					.intersectsLine(new Line2D.Float(slopes[i][0], slopes[i][1], slopes[i][2], slopes[i][3]))) {
+			if (new Rectangle(p.getX(), p.getY(), p.getHitbox(), p.getHitbox()).intersectsLine(
+					new Line2D.Float(slopes[i][0], slopes[i][1], slopes[i][2], slopes[i][3]))) {
 				return true;
 			}
 		}
