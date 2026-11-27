@@ -14,7 +14,8 @@
 
 package zyzzgames;
 
-import javax.swing.JFrame;
+import java.awt.Dimension;
+import java.awt.Toolkit;
 import javax.swing.SwingUtilities;
 
 /**
@@ -24,14 +25,12 @@ import javax.swing.SwingUtilities;
  *
  * @since 1.0
  */
-
+ 
 public class Main {
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> {
 			GameConstants.loadResources();
-			GameWindow gw = new GameWindow(0, 0, 1536, 840);
-			gw.setBackground(GameConstants.WATER_BLUE);
-			gw.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+			GameWindow gw = new GameWindow(1536, 810, GameConstants.WATER_BLUE);
 			gw.setResizable(false);
 			gw.setVisible(true);
 		});

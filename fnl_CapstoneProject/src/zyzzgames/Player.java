@@ -14,6 +14,7 @@
 
 package zyzzgames;
 
+import java.awt.Image;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.util.List;
@@ -33,6 +34,7 @@ import java.util.List;
 
 public class Player {
 	private Rectangle player;
+	private Image lastSprite;
 	private int hitbox;
 	private int gamemode;
 	private int gravity;
@@ -173,9 +175,9 @@ public class Player {
 		}
 	}
 
-	public void resetPlayerFields() {
+	public void resetPlayerFields(boolean newgame) {
 		hitbox = GameConstants.PLAYER_HITBOX;
-		player.x = GameConstants.START_LINE;
+		player.x = newgame ? -hitbox : GameConstants.START_LINE;
 		player.y = GameConstants.GROUND - hitbox;
 		player.height = hitbox;
 		player.width = hitbox;
@@ -300,5 +302,13 @@ public class Player {
 
 	public boolean keyIsPressed() {
 		return keyPressed;
+	}
+	
+	public Image getLastSprite() {
+	    return lastSprite;
+	}
+
+	public void setLastSprite(Image sprite) {
+	    this.lastSprite = sprite;
 	}
 }

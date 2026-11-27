@@ -155,6 +155,20 @@ public class RunningPlayer extends Player {
 			lvl.goForward((int) (4.0 * getSpeed()));
 		}
 	}
+	
+	/**
+	 * Full reset for returning to the menu and starting over, as opposed to
+	 * resetFields()'s lighter within-run reset used after a death.
+	 */
+	public void resetForNewGame() {
+		resetFields(true);
+		setAttempts(1);
+		setFullScore(120.0);
+		setFirstAttempt(true);
+		setMusicStart(true);
+		setGameWon(false);
+		setLastSprite(null);
+	}
 
 	public boolean isFirstAttempt() {
 		return firstAttempt;
@@ -182,9 +196,9 @@ public class RunningPlayer extends Player {
 		setAttempts(getAttempts() + 1);
 	}
 
-	public void resetFields() {
-		resetPlayerFields();
-		lvl.goForward(lvl.getDx() - 2 * GameConstants.START_LINE);
+	public void resetFields(boolean newgame) {
+		resetPlayerFields(newgame);
+		lvl.goForward(lvl.getDx() - 2 * GameConstants.START_LINE - GameConstants.PLAYER_HITBOX);
 		lvl.resetWaveTrail();
 	}
 }

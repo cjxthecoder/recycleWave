@@ -19,6 +19,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.Line2D;
@@ -52,8 +53,6 @@ public class LevelEditor {
 
 	// Keyframes for sawblade animation
 	private int rotationIndex = 0;
-	private int[] keyframesX = { 0, 1, 0, 0 };
-	private int[] keyframesY = { 0, 0, 1, 0 };
 
 	// Stroke widths
 	private Stroke default_stroke = new BasicStroke(0);
@@ -494,53 +493,65 @@ public class LevelEditor {
 		g2d.setColor(c);
 		g2d.setStroke(default_stroke);
 
+		boolean runEnded = !p.playerIsAlive() || p.gameIsWon();
+
 		switch (p.getGamemode()) {
 			case GameConstants.CUBE:
-				if (p.getGravity() == GameConstants.DOWN) {
-					g2d.drawImage(GameConstants.PCU, p.getX(), p.getY(), p.getHitbox(), p.getHitbox(), null);
-				}
-	
-				else {
-					g2d.drawImage(GameConstants.PCD, p.getX(), p.getY(), p.getHitbox(), p.getHitbox(), null);
-				}
-	
-				if (drawHitboxes) {
-					drawRectExact(g2d, p.getX(), p.getY(), p.getHitbox(), p.getHitbox());
-				}
+				drawCubePlayer(g2d, p, runEnded);
 				break;
-	
+
 			case GameConstants.WAVE:
-				if ((p.getGravity() == GameConstants.DOWN && !p.keyIsPressed())
-						|| (p.getGravity() == GameConstants.UP && p.keyIsPressed())) {
-					g2d.drawImage(GameConstants.PWD, p.getX() - p.getHitbox() / 2, p.getY() - p.getHitbox() / 2,
-							p.getHitbox() * 2, p.getHitbox() * 2, null);
-				}
-	
-				else {
-					g2d.drawImage(GameConstants.PWU, p.getX() - p.getHitbox() / 2, p.getY() - p.getHitbox() / 2,
-							p.getHitbox() * 2, p.getHitbox() * 2, null);
-				}
-	
-				if (drawHitboxes) {
-					drawRectExact(g2d, p.getX(), p.getY(), p.getHitbox(), p.getHitbox());
-				}
+				drawWavePlayer(g2d, p, runEnded);
 				break;
-	
+
 			default:
-				for (int i = p.getX(); i < p.getX() + p.getHitbox(); i += 2) {
-					for (int j = p.getY(); j < p.getY() + p.getHitbox(); j += 2) {
-						g2d.setColor((i / 2 + j / 2) % 2 == 0 ? Color.BLACK : Color.MAGENTA);
-						g2d.fillRect(i, j, 2, 2);
-					}
-				}
+				drawFallbackPlayer(g2d, p);
 		}
 
-		if (p.getX() >= 768) {
-			g2d.setColor(Color.BLACK);
-			g2d.drawImage(GameConstants.RCB, 1428, 660, null);
-			GameWindow.drawCenteredText(g2d, "Level Complete!", 96, 1.8);
-			GameWindow.drawCenteredText(g2d, "Attempts: " + p.getAttempts(), 72, 1.2);
-			GameWindow.drawCenteredText(g2d, "Your score: " + Math.round(1000.0 * p.getFullScore()) / 1000.0, 72, 0.9);
+		drawWinOverlay(g2d, p);
+	}
+
+	private void drawCubePlayer(Graphics2D g2d, Player p, boolean runEnded) {
+		Image sprite;
+		if (runEnded && p.getLastSprite() != null) {
+			sprite = p.getLastSprite();
+		} else {
+			sprite = (p.getGravity() == GameConstants.DOWN) ? GameConstants.PCU : GameConstants.PCD;
+			p.setLastSprite(sprite);
+		}
+
+		g2d.drawImage(sprite, p.getX(), p.getY(), p.getHitbox(), p.getHitbox(), null);
+
+		if (drawHitboxes) {
+			drawRectExact(g2d, p.getX(), p.getY(), p.getHitbox(), p.getHitbox());
+		}
+	}
+
+	private void drawWavePlayer(Graphics2D g2d, Player p, boolean runEnded) {
+		Image sprite;
+		if (runEnded && p.getLastSprite() != null) {
+			sprite = p.getLastSprite();
+		} else {
+			boolean down = (p.getGravity() == GameConstants.DOWN && !p.keyIsPressed())
+					|| (p.getGravity() == GameConstants.UP && p.keyIsPressed());
+			sprite = down ? GameConstants.PWD : GameConstants.PWU;
+			p.setLastSprite(sprite);
+		}
+
+		g2d.drawImage(sprite, p.getX() - p.getHitbox() / 2, p.getY() - p.getHitbox() / 2,
+				p.getHitbox() * 2, p.getHitbox() * 2, null);
+
+		if (drawHitboxes) {
+			drawRectExact(g2d, p.getX(), p.getY(), p.getHitbox(), p.getHitbox());
+		}
+	}
+
+	private void drawFallbackPlayer(Graphics2D g2d, Player p) {
+		for (int i = p.getX(); i < p.getX() + p.getHitbox(); i += 2) {
+			for (int j = p.getY(); j < p.getY() + p.getHitbox(); j += 2) {
+				g2d.setColor((i / 2 + j / 2) % 2 == 0 ? Color.BLACK : Color.MAGENTA);
+				g2d.fillRect(i, j, 2, 2);
+			}
 		}
 	}
 
@@ -556,11 +567,11 @@ public class LevelEditor {
 		g2d.setStroke(small_stroke);
 		g2d.setColor(progressColor);
 		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-		g2d.fillRect(558, 38, Math.round((420 * (GameConstants.START_LINE - dx)) / levelEnd), 15);
+		g2d.fillRect(558, 10, Math.round((420 * (GameConstants.START_LINE - dx)) / levelEnd), 15);
 		g2d.setColor(barColor);
-		g2d.drawRect(558, 38, 420, 15);
+		g2d.drawRect(558, 10, 420, 15);
 		g2d.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 24));
-		g2d.drawString((Math.max(0, Math.round((100 * (GameConstants.START_LINE - dx)) / levelEnd))) + "%", 986, 54);
+		g2d.drawString((Math.max(0, Math.round((100 * (GameConstants.START_LINE - dx)) / levelEnd))) + "%", 986, 26);
 	}
 
 	public int getDx() {
@@ -609,6 +620,32 @@ public class LevelEditor {
 			}
 		}
 		setDx(dx - t);
+	}
+	
+	/** Shared by drawing and click-detection so both agree on where the bin is. */
+	public Rectangle getRecycleBinBounds() {
+		int w = GameConstants.RCB.getWidth(null);
+		int h = GameConstants.RCB.getHeight(null);
+		return new Rectangle(1428, GameConstants.GROUND - 120, w, h);
+	}
+
+	private void drawWinOverlay(Graphics2D g2d, Player p) {
+		if (p.getX() < 768) {
+			return;
+		}
+
+		Rectangle bin = getRecycleBinBounds();
+
+		g2d.setColor(Color.BLACK);
+		g2d.drawImage(GameConstants.RCB, bin.x, bin.y, null);
+
+		// Darken it to signal it's clickable — "play again" affordance.
+		g2d.setColor(new Color(0, 0, 0, 90));
+		g2d.fillRect(bin.x, bin.y, bin.width, bin.height);
+
+		TextUtils.drawCenteredText(g2d, "Level Complete!", 96, 1.8);
+		TextUtils.drawCenteredText(g2d, "Attempts: " + p.getAttempts(), 72, 1.2);
+		TextUtils.drawCenteredText(g2d, "Your score: " + Math.round(1000.0 * p.getFullScore()) / 1000.0, 72, 0.9);
 	}
 
 	public int[][] getBlocks() {

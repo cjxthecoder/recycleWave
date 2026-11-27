@@ -37,8 +37,8 @@ import javax.imageio.ImageIO;
 
 public class GameConstants {
 	// Constants related to the game window
-	public static final int GROUND = 780;
-	public static final int CEILING = 60;
+	public static final int GROUND = 756;
+	public static final int CEILING = 36;
 	public static final int PLAYER_HITBOX = 40;
 	public static final double MAGIC = 1.0185508475756433;
 
